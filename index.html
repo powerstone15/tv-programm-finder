@@ -67,6 +67,19 @@
   </div>
 
   <div id="detailModal" class="detail-modal"><div id="detailCard" class="detail-card"></div></div>
-  <script src="app.js?v=21"></script>
+  <script src="app.js?v=22"></script>
+<script>
+(function(){
+  const ls=document.getElementById("lockScreen"),inp=document.getElementById("appPassInput"),btn=document.getElementById("unlockBtn");
+  if(localStorage.getItem("tv_finder_app_pass")) ls.style.display="none";
+  if(btn) btn.onclick=function(){
+    const v=(inp.value||"").trim(); if(!v) return;
+    localStorage.setItem("tv_finder_app_pass",v);
+    ls.style.display="none";
+    if(typeof cachedXmlDoc!=="undefined") cachedXmlDoc=null;
+  };
+  if(inp) inp.onkeydown=function(e){if(e.key==="Enter"&&btn)btn.click();};
+})();
+</script>
 </body>
 </html>
