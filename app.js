@@ -64,6 +64,23 @@ async function decryptOpenSsl(buf, pass) {
   return new TextDecoder().decode(pt);
 }
 
+async function loadGermanXmltv() {
+  if (cachedXmlDoc) return cachedXmlDoc;
+  const pass = localStorage.getItem(STORAGE_PASS) || "";
+  const res = await fetch("epg.enc?t=" + Date.now());
+  if (!res.ok) throw new Error("Verschluesselte Daten (epg.enc) noch nicht bereit.");
+  try {
+    const xmlText = await decryptOpenSsl(await res.arrayBuffer(), pass);
+    cachedXmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
+    return cachedXmlDoc;
+  } catch (e) {
+    localStorage.removeItem(STORAGE_PASS);
+    lockScreen.style.display = "flex";
+    document.getElementById("lockErr").textContent = "Falsches Passwort – bitte erneut eingeben.";
+    throw new Error("Falsches Zugangspasswort.");
+  }
+}
+
 function classifyChannel(name) {
   const n = name.toLowerCase();
   if (/sky|warner|kinowelt|classics|axn|universal|silverline|syfy|13th|sony|mgm|romance tv|heimatkanal|prosieben fun|sat\.1 emotions|rtl crime|rtl passion|geo television/.test(n)) return "pay";
