@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📺 TV-Programm-Finder</title>
+  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>📺 TV-Programm-Finder</h1>
+        <div class="date-subtitle" id="todayLabel"></div>
+      </div>
+      <button class="icon-btn" id="toggleSettingsBtn">⚙️ TMDB-Key</button>
+    </header>
+
+    <section class="settings-panel" id="settingsPanel">
+      <strong>TMDB API-Schlüssel (wird nur lokal im Browser gespeichert)</strong>
+      <div class="settings-row">
+        <input type="text" autocomplete="off" id="tmdbKeyInput" placeholder="TMDB Key (32 Zeichen)" />
+        <button class="btn-primary" id="saveKeyBtn">Speichern</button>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="control-group"><label>Direkt-Suche (Heute, Morgen &amp; Übermorgen)</label><div class="search-row"><input type="search" id="keywordInput" placeholder="z. B. Tom Hanks, Sissi, Ski-Alpin, Tatort..." /><button type="button" class="icon-btn" id="clearKeywordBtn">✕</button></div></div>
+      <div class="top-filter-row"><div class="control-group"><label>Tag</label><div class="pill-group" id="dayFilters"><button class="pill active" data-value="0">Heute</button><button class="pill" data-value="1">Morgen</button><button class="pill" data-value="2">Übermorgen</button></div></div><div class="control-group"><label>Zeitfenster</label><select id="timeSelect"><option value="now">jetzt im TV</option><option value="next">gleich im TV</option><option value="2015" selected>20:15 im TV</option><option value="2200">22:00 im TV</option><option value="evening">abends (20:00–24:00 Uhr)</option><option value="allday">ganzer Tag</option><option value="05-14">05:00–14:00 Uhr</option><option value="14-18">14:00–18:00 Uhr</option><option value="18-20">18:00–20:00 Uhr</option><option value="20-22">20:00–22:00 Uhr</option><option value="22-24">22:00–24:00 Uhr</option><option value="00-05">00:00–05:00 Uhr</option></select></div></div>
+
+      <div class="control-group">
+        <label>Sender-Paket</label>
+        <div class="pill-group" id="channelFilters">
+          <button class="pill active" data-value="Alle deutschen Sender inklusive Free-TV UND Pay-TV (z. B. Sky Cinema, Warner TV Film, Kabel Eins Classics, Kinowelt TV, AXN, Universal TV, Silverline)">Alle (Free-TV + Pay-TV)</button>
+          <button class="pill" data-value="Nur Pay-TV-Sender in Deutschland (z. B. Sky Cinema Premieren, Sky Cinema Highlights, Sky Cinema Classics, Warner TV Film, Kabel Eins Classics, Kinowelt TV, AXN Black/White, Universal TV)">Nur Pay-TV</button>
+          <button class="pill" data-value="Alle deutschen Free-TV-Sender (ARD, ZDF, Arte, 3sat, RTL, Sat.1, ProSieben, VOX, Kabel Eins, RTL Zwei, Tele 5, ZDFneo, One, Nitro)">Alle Free-TV</button>
+          <button class="pill" data-value="Nur Öffentlich-Rechtliche und Kultursender (ARD, ZDF, Arte, 3sat, One, ZDFneo, BR, WDR, NDR, SWR)">Öffentlich-Rechtlich &amp; Arte/3sat</button>
+        </div>
+      </div>
+      <div class="control-group"><label>Programm-Art</label><div class="pill-group" id="typeFilters"><button class="pill active" data-value="movie">🎬 Spielfilme</button><button class="pill" data-value="entertainment">🎭 Unterhaltung</button><button class="pill" data-value="docu">🎥 Dokumentationen</button><button class="pill" data-value="sport">⚽ Sport</button></div></div>
+      <div class="control-group" id="genreGroup"><label>Film-Genre</label><div class="pill-group" id="genreFilters"><button class="pill active" data-value="all">Alle Genres</button><button class="pill" data-value="action">Action &amp; Thriller</button><button class="pill" data-value="comedy">Komödie</button><button class="pill" data-value="drama">Drama &amp; Romanze</button><button class="pill" data-value="horror">Horror &amp; Mystery</button><button class="pill" data-value="adventure">Abenteuer</button><button class="pill" data-value="scifi">Sci-Fi &amp; Fantasy</button></div></div>
+
+      <div class="control-group" id="ratingGroup">
+        <label>Mindestbewertung (IMDb / Kritiker)</label>
+        <div class="pill-group" id="ratingFilters">
+          <button class="pill" data-value="6.0">ab 6,0 ★</button>
+          <button class="pill active" data-value="6.5">ab 6,5 ★</button>
+          <button class="pill" data-value="7.0">ab 7,0 ★</button>
+          <button class="pill" data-value="7.5">ab 7,5 ★ (Top-Filme)</button>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <span class="date-subtitle" id="resultCount">Bereit zur Suche</span>
+        <button class="btn-primary" id="searchBtn">🔍 Gute Filme finden</button>
+      </div>
+    </section>
+
+    <div id="statusBox" class="status">
+      Wähle Zeitfenster, Sender und Mindestnote und klicke auf <strong>„Gute Filme finden“</strong>.
+    </div>
+    <main class="movie-grid" id="movieGrid"></main>
+  </div>
+
+  <div id="detailModal" class="detail-modal"><div id="detailCard" class="detail-card"></div></div>
+  <script src="app.js?v=15"></script>
+</body>
+</html>
