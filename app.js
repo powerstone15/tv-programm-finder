@@ -41,12 +41,44 @@ function parseXmlDate(str) {
   return new Date(y, m, d, hh, mm);
 }
 
+const STORAGE_PASS = "tv_finder_app_pass";
+const lockScreen = document.getElementById("lockScreen");
+const appPassInput = document.getElementById("appPassInput");
+if (localStorage.getItem(STORAGE_PASS)) lockScreen.style.display = "none";
+document.getElementById("unlockBtn").onclick = () => {
+  const p = appPassInput.value.trim();
+  if (!p) return;
+  localStorage.setItem(STORAGE_PASS, p);
+  lockScreen.style.display = "none";
+  cachedXmlDoc = null;
+};
+appPassInput.addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("unlockBtn").click(); });
+
+async function decryptOpenSsl(buf, pass) {
+  const bytes = new Uint8Array(buf);
+  const salt = bytes.slice(8, 16), ct = bytes.slice(16);
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, km, 384);
+  const key = await crypto.subtle.importKey("raw", bits.slice(0, 32), { name: "AES-CBC" }, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({ name: "AES-CBC", iv: bits.slice(32, 48) }, key, ct);
+  return new TextDecoder().decode(pt);
+}
+
 async function loadGermanXmltv() {
   if (cachedXmlDoc) return cachedXmlDoc;
-  const res = await fetch("epg.xml?t=" + Date.now());
-  if (!res.ok) throw new Error("epg.xml fehlt – bitte TV-Check-Starten.command ausführen.");
-  cachedXmlDoc = new DOMParser().parseFromString(await res.text(), "text/xml");
-  return cachedXmlDoc;
+  const pass = localStorage.getItem(STORAGE_PASS) || "";
+  const res = await fetch("epg.enc?t=" + Date.now());
+  if (!res.ok) throw new Error("Verschluesselte Daten (epg.enc) noch nicht bereit.");
+  try {
+    const xmlText = await decryptOpenSsl(await res.arrayBuffer(), pass);
+    cachedXmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
+    return cachedXmlDoc;
+  } catch (e) {
+    localStorage.removeItem(STORAGE_PASS);
+    lockScreen.style.display = "flex";
+    document.getElementById("lockErr").textContent = "Falsches Passwort – bitte erneut eingeben.";
+    throw new Error("Falsches Zugangspasswort.");
+  }
 }
 
 function classifyChannel(name) {
