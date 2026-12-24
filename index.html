@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>📺 TV-Programm-Finder</title>
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=21" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg" />
 </head>
 <body>
@@ -27,7 +27,8 @@
       </div>
     </section>
 
-    <section class="controls">
+    <button type="button" id="toggleFiltersBtn" class="icon-btn mobile-filter-toggle">🎛 Filter ein- / ausblenden</button>
+    <section class="controls" id="controlsSection">
       <div class="control-group"><label>Direkt-Suche (Heute, Morgen &amp; Übermorgen)</label><div class="search-row"><input type="search" id="keywordInput" placeholder="z. B. Tom Hanks, Sissi, Ski-Alpin, Tatort..." /><button type="button" class="icon-btn" id="clearKeywordBtn">✕</button></div></div>
       <div class="top-filter-row"><div class="control-group"><label>Tag</label><div class="pill-group" id="dayFilters"><button class="pill active" data-value="0">Heute</button><button class="pill" data-value="1">Morgen</button><button class="pill" data-value="2">Übermorgen</button></div></div><div class="control-group"><label>Zeitfenster</label><select id="timeSelect"><option value="now">jetzt im TV</option><option value="next">gleich im TV</option><option value="2015" selected>20:15 im TV</option><option value="2200">22:00 im TV</option><option value="evening">abends (20:00–24:00 Uhr)</option><option value="allday">ganzer Tag</option><option value="05-14">05:00–14:00 Uhr</option><option value="14-18">14:00–18:00 Uhr</option><option value="18-20">18:00–20:00 Uhr</option><option value="20-22">20:00–22:00 Uhr</option><option value="22-24">22:00–24:00 Uhr</option><option value="00-05">00:00–05:00 Uhr</option></select></div></div>
 
@@ -66,6 +67,6 @@
   </div>
 
   <div id="detailModal" class="detail-modal"><div id="detailCard" class="detail-card"></div></div>
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>
