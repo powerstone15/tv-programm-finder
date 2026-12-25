@@ -301,5 +301,3 @@ document.addEventListener("keydown", (e) => {
 });
 
 const tglF=document.getElementById("toggleFiltersBtn"),ctrlS=document.getElementById("controlsSection");if(tglF&&ctrlS){tglF.onclick=()=>ctrlS.classList.toggle("collapsed");searchBtn.addEventListener("click",()=>{if(window.innerWidth<=600)ctrlS.classList.add("collapsed");});}
-
-),150);}
