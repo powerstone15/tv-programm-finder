@@ -119,7 +119,7 @@ async function enrichWithTmdb(m, tmdbKey) {
         const vRes = await fetch(["https://api.themoviedb.","org/3/movie/"].join("") + hit.id + "/videos?api_key=" + encodeURIComponent(tmdbKey) + "&language=de-DE");
         const vData = await vRes.json();
         const vid = (vData.results || []).find(x => x.site === "YouTube" && x.type === "Trailer") || (vData.results || []).find(x => x.site === "YouTube");
-        if (vid && vid.key) m.trailerUrl = ["https://www.youtube.","com/watch?v="].join("") + vid.key;
+        if (vid && vid.key) m.trailerUrl = /Silk|AFT/i.test(navigator.userAgent) ? (["https://www.youtube.","com/watch?v="].join("") + vid.key) : (["https://www.youtube-nocookie.","com/embed/"].join("") + vid.key + "?playlist=" + vid.key + "&autoplay=1&iv_load_policy=3&loop=1");
       } catch (ve) {}
     }
   } catch (e) {}
