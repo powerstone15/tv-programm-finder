@@ -263,7 +263,7 @@ body.modal-open { overflow: hidden !important; height: 100vh; }
 
 .lock-screen{position:fixed;inset:0;background:var(--bg);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px}.lock-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:12px}
 
-.mobile-filter-toggle{display:block;width:100%;margin-bottom:10px;padding:10px;font-weight:600}.controls.collapsed{display:none}@media (min-width:768px){.controls{grid-template-columns:1fr 1fr;gap:12px 20px}.controls>.control-group:first-child,.controls>.action-bar{grid-column:1/-1}}
+.mobile-filter-toggle{display:none;width:100%;margin-bottom:10px;padding:10px;font-weight:600}body.firetv .mobile-filter-toggle{display:block}.controls.collapsed{display:none}@media (max-width:600px){.mobile-filter-toggle{display:block}}@media (min-width:768px){.controls{grid-template-columns:1fr 1fr;gap:12px 20px}.controls>.control-group:first-child,.controls>.action-bar{grid-column:1/-1}}
 
 
 body.firetv{padding:11px 15px}body.firetv header{margin-bottom:9px}body.firetv h1{font-size:1.155rem}body.firetv .mobile-filter-toggle{padding:5px;margin-bottom:3px;font-size:.824rem}body.firetv .controls{padding:11px 12.2px;gap:8.5px 14.2px;margin-bottom:9px}body.firetv .control-group label{margin-bottom:4px;font-size:.694rem}body.firetv .pill-group{gap:4.1px}body.firetv .pill{padding:3.4px 8.3px;font-size:.778rem}body.firetv #keywordInput,body.firetv #timeSelect{height:29px;padding:2.2px 9px;font-size:.827rem}body.firetv .action-bar{padding-top:6.5px}body.firetv .action-bar .btn-primary{padding:6px 13.6px;font-size:.847rem}body.firetv .status{padding:10px;font-size:.852rem}
