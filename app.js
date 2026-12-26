@@ -8,7 +8,9 @@ const resultCount = document.getElementById("resultCount");
 const searchBtn = document.getElementById("searchBtn");
 let cachedXmlDoc = null;
 
-todayLabel.textContent = "Heute: " + new Date().toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+function updateClock() { const n = new Date(); todayLabel.textContent = "Heute: " + n.toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }) + " · " + n.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr"; }
+updateClock();
+setInterval(updateClock, 10000);
 tmdbKeyInput.value = localStorage.getItem(STORAGE_TMDB) || "";
 if (!tmdbKeyInput.value) settingsPanel.classList.add("open");
 
