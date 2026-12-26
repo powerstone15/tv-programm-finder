@@ -119,7 +119,7 @@ async function enrichWithTmdb(m, tmdbKey) {
         const vRes = await fetch(["https://api.themoviedb.","org/3/movie/"].join("") + hit.id + "/videos?api_key=" + encodeURIComponent(tmdbKey) + "&language=de-DE");
         const vData = await vRes.json();
         const vid = (vData.results || []).find(x => x.site === "YouTube" && x.type === "Trailer") || (vData.results || []).find(x => x.site === "YouTube");
-        if (vid && vid.key) m.trailerUrl = ["https://www.youtube-nocookie.","com/embed/"].join("") + vid.key + "?autoplay=1&rel=0";
+        if (vid && vid.key) m.trailerUrl = ["https://www.youtube.","com/watch?v="].join("") + vid.key;
       } catch (ve) {}
     }
   } catch (e) {}
@@ -226,13 +226,13 @@ function renderMovies(items) {
       const rRow = document.createElement("div"), rBox = document.createElement("span"); rBox.className = "rating-box";
       rBox.textContent = "★ " + m.rating.toFixed(1) + " / 10 (TMDB)"; rRow.appendChild(rBox);
       if (m.tmdbId) { const a = document.createElement("a"); a.className = "tmdb-link"; a.href = ["https://www.themoviedb.","org/movie/"].join("") + m.tmdbId + "?language=de"; a.target = "_blank"; a.textContent = "Details ↗"; rRow.appendChild(a); }
-      const tr = document.createElement("a"); tr.className = "tmdb-link"; tr.href = getTrailerUrl(m); tr.target = /Silk|AFT/i.test(navigator.userAgent) ? "_self" : "_blank"; tr.textContent = "▶️ Trailer"; rRow.appendChild(tr);
+      const tr = document.createElement("a"); tr.className = "tmdb-link"; tr.href = getTrailerUrl(m); tr.target = "_blank"; tr.textContent = "▶️ Trailer"; tr.onclick = (ev) => { if (/Silk|AFT/i.test(navigator.userAgent)) { ev.preventDefault(); window.location.assign(tr.href); } }; rRow.appendChild(tr);
       content.appendChild(rRow);
     }
     if (!m.isMovie) {
       const rRow = document.createElement("div"), a = document.createElement("a"); a.className = "tmdb-link"; a.style.marginLeft = "0"; a.target = "_blank"; a.textContent = "Details ↗";
       a.href = "https://google.com" + "/search?q=" + encodeURIComponent(m.title + " " + m.channel + " TV Programm");
-      const tr = document.createElement("a"); tr.className = "tmdb-link"; tr.href = getTrailerUrl(m); tr.target = /Silk|AFT/i.test(navigator.userAgent) ? "_self" : "_blank"; tr.textContent = "▶️ Trailer"; rRow.append(a, tr); content.appendChild(rRow);
+      const tr = document.createElement("a"); tr.className = "tmdb-link"; tr.href = getTrailerUrl(m); tr.target = "_blank"; tr.textContent = "▶️ Trailer"; tr.onclick = (ev) => { if (/Silk|AFT/i.test(navigator.userAgent)) { ev.preventDefault(); window.location.assign(tr.href); } }; rRow.append(a, tr); content.appendChild(rRow);
     }
     const p = document.createElement("p"); p.className = "movie-desc"; p.textContent = (m.summary || "").replace(/\\n/g, " ");
     p.addEventListener("click", () => p.classList.toggle("expanded"));
@@ -272,7 +272,7 @@ function openDetail(idx, dir) {
       "</div>" +
       "<div class=\"detail-hint\">← Wischen: Nächster · → Wischen: Vorheriger · ↑ Nach oben wischen: Schließen</div>";
     document.getElementById("closeModalBtn").onclick = () => closeDetailModal(true);
-    card.setAttribute("tabindex", "0"); card.focus();
+    card.setAttribute("tabindex", "0"); card.focus(); const dtBtn = document.getElementById("detailTrailerBtn"); if (dtBtn && /Silk|AFT/i.test(navigator.userAgent)) dtBtn.onclick = (ev) => { ev.preventDefault(); window.location.assign(dtBtn.href); };
     modal.onclick = (e) => { if (e.target === modal) closeDetailModal(false); };
   };
   if (dir) {
