@@ -243,6 +243,7 @@ function openDetail(idx, dir) {
   const modal = document.getElementById("detailModal"), card = document.getElementById("detailCard");
   document.body.classList.add("modal-open");
   const url = m.tmdbId ? ("https://themoviedb.org" + "/movie/" + m.tmdbId + "?language=de") : ("https://google.com" + "/search?q=" + encodeURIComponent(m.title + " " + m.channel + " TV Programm"));
+  const ytUrl = "https://youtube.com" + encodeURIComponent(m.title + (m.year ? " " + m.year : "") + " Trailer deutsch");
   const renderContent = () => {
     card.innerHTML =
       "<div class=\"detail-header\"><span class=\"date-subtitle\">Beitrag " + (idx + 1) + " von " + currentList.length + "</span><button class=\"icon-btn\" id=\"closeModalBtn\">✕ Schließen</button></div>" +
@@ -254,7 +255,7 @@ function openDetail(idx, dir) {
           "<div class=\"movie-meta\">" + (m.year ? m.year + " · " : "") + (m.country ? "(" + m.country + ") · " : "") + m.genre + "</div>" +
           (m.isMovie && m.rating > 0 ? "<div class=\"rating-box\">★ " + m.rating.toFixed(1) + " / 10 (TMDB)</div>" : "") +
           "<p style=\"color:#eef1f8\">" + (m.summary || "").replace(/\\n/g, " ") + "</p>" +
-          "<a class=\"tmdb-link\" style=\"margin-left:0\" target=\"_blank\" href=\"" + url + "\">Details im Web öffnen ↗</a>" +
+          "<div style=\"display:flex;gap:10px;flex-wrap:wrap;margin-top:4px\"><a class=\"btn-primary\" style=\"text-decoration:none;padding:7px 14px;font-size:.88rem\" target=\"_blank\" href=\"" + ytUrl + "\">▶️ Trailer</a><a class=\"icon-btn\" style=\"text-decoration:none\" target=\"_blank\" href=\"" + url + "\">Details im Web ↗</a></div>" +
         "</div>" +
       "</div>" +
       "<div class=\"detail-hint\">← Wischen: Nächster · → Wischen: Vorheriger · ↑ Nach oben wischen: Schließen</div>";
