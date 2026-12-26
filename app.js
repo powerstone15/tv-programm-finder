@@ -115,9 +115,20 @@ async function enrichWithTmdb(m, tmdbKey) {
       if (hit.release_date) m.year = hit.release_date.slice(0, 4);
       if (hit.original_language) m.country = hit.original_language === "en" ? "USA/UK" : hit.original_language.toUpperCase();
       m.genreIds = hit.genre_ids || []; m.tmdbId = hit.id;
+      try {
+        const vRes = await fetch(["https://api.themoviedb.","org/3/movie/"].join("") + hit.id + "/videos?api_key=" + encodeURIComponent(tmdbKey) + "&language=de-DE");
+        const vData = await vRes.json();
+        const vid = (vData.results || []).find(x => x.site === "YouTube" && x.type === "Trailer") || (vData.results || []).find(x => x.site === "YouTube");
+        if (vid && vid.key) m.trailerUrl = ["https://www.youtube.","com/watch?v="].join("") + vid.key;
+      } catch (ve) {}
     }
   } catch (e) {}
   return m;
+}
+
+function getTrailerUrl(m) {
+  if (m.trailerUrl) return m.trailerUrl;
+  return ["https://www.youtube.","com/results?search_query="].join("") + encodeURIComponent(m.title + (m.year ? " " + m.year : "") + " Trailer deutsch");
 }
 
 function matchesGenre(m, g) {
@@ -214,13 +225,14 @@ function renderMovies(items) {
     if (m.isMovie && m.rating > 0) {
       const rRow = document.createElement("div"), rBox = document.createElement("span"); rBox.className = "rating-box";
       rBox.textContent = "★ " + m.rating.toFixed(1) + " / 10 (TMDB)"; rRow.appendChild(rBox);
-      if (m.tmdbId) { const a = document.createElement("a"); a.className = "tmdb-link"; a.href = "https://themoviedb.org" + "/movie/" + m.tmdbId + "?language=de"; a.target = "_blank"; a.textContent = "Details ↗"; rRow.appendChild(a); }
+      if (m.tmdbId) { const a = document.createElement("a"); a.className = "tmdb-link"; a.href = ["https://www.themoviedb.","org/movie/"].join("") + m.tmdbId + "?language=de"; a.target = "_blank"; a.textContent = "Details ↗"; rRow.appendChild(a); }
+      const tr = document.createElement("a"); tr.className = "tmdb-link"; tr.href = getTrailerUrl(m); tr.target = "_blank"; tr.textContent = "▶️ Trailer"; rRow.appendChild(tr);
       content.appendChild(rRow);
     }
     if (!m.isMovie) {
       const rRow = document.createElement("div"), a = document.createElement("a"); a.className = "tmdb-link"; a.style.marginLeft = "0"; a.target = "_blank"; a.textContent = "Details ↗";
       a.href = "https://google.com" + "/search?q=" + encodeURIComponent(m.title + " " + m.channel + " TV Programm");
-      rRow.appendChild(a); content.appendChild(rRow);
+      const tr = document.createElement("a"); tr.className = "tmdb-link"; tr.href = getTrailerUrl(m); tr.target = "_blank"; tr.textContent = "▶️ Trailer"; rRow.append(a, tr); content.appendChild(rRow);
     }
     const p = document.createElement("p"); p.className = "movie-desc"; p.textContent = (m.summary || "").replace(/\\n/g, " ");
     p.addEventListener("click", () => p.classList.toggle("expanded"));
@@ -243,8 +255,7 @@ function openDetail(idx, dir) {
   const modal = document.getElementById("detailModal"), card = document.getElementById("detailCard");
   document.body.classList.add("modal-open");
   const url = m.tmdbId ? ("https://themoviedb.org" + "/movie/" + m.tmdbId + "?language=de") : ("https://google.com" + "/search?q=" + encodeURIComponent(m.title + " " + m.channel + " TV Programm"));
-  const ytBase = ["https://","www.youtube.","com/results?search_query="].join("");
-  const ytUrl = ytBase + encodeURIComponent(m.title + (m.year ? " " + m.year : "") + " Trailer deutsch");
+  const ytUrl = getTrailerUrl(m);
   const renderContent = () => {
     card.innerHTML =
       "<div class=\"detail-header\"><span class=\"date-subtitle\">Beitrag " + (idx + 1) + " von " + currentList.length + "</span><button class=\"icon-btn\" id=\"closeModalBtn\">✕ Schließen</button></div>" +
@@ -261,20 +272,7 @@ function openDetail(idx, dir) {
       "</div>" +
       "<div class=\"detail-hint\">← Wischen: Nächster · → Wischen: Vorheriger · ↑ Nach oben wischen: Schließen</div>";
     document.getElementById("closeModalBtn").onclick = () => closeDetailModal(true);
-    const trBtn = document.getElementById("playTrailerBtn");
-    if (trBtn && m.tmdbId && localStorage.getItem(STORAGE_TMDB)) {
-      trBtn.onclick = async (ev) => {
-        ev.preventDefault();
-        const win = window.open("about:blank", "_blank");
-        try {
-          const r = await fetch(["https://api.themoviedb.","org/3/movie/"].join("") + m.tmdbId + "/videos?api_key=" + encodeURIComponent(localStorage.getItem(STORAGE_TMDB)) + "&language=de-DE");
-          const d = await r.json();
-          const v = (d.results || []).find(x => x.site === "YouTube" && x.type === "Trailer") || (d.results || []).find(x => x.site === "YouTube");
-          if (v && v.key) { win.location.href = ["https://www.youtube.","com/watch?v="].join("") + v.key; return; }
-        } catch (e) {}
-        win.location.href = ytUrl;
-      };
-    }
+    card.setAttribute("tabindex", "0"); card.focus();
     modal.onclick = (e) => { if (e.target === modal) closeDetailModal(false); };
   };
   if (dir) {
@@ -303,7 +301,7 @@ document.addEventListener("wheel", (e) => {
   if (Date.now() - wheelLock < 450) return;
   if (Math.abs(e.deltaX) > 30 && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
     wheelLock = Date.now(); openDetail(e.deltaX > 0 ? currentIndex + 1 : currentIndex - 1, e.deltaX > 0 ? 1 : -1);
-  } else if (e.deltaY > 18) {
+  } else if (e.deltaY > 18 && (document.getElementById("detailCard")?.scrollTop || 0) <= 0) {
     wheelLock = Date.now(); closeDetailModal(true);
   }
 }, { passive: false });
@@ -314,6 +312,8 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" || e.key === "Backspace") closeDetailModal(true);
   if (e.key === "ArrowRight") openDetail(currentIndex + 1, 1);
   if (e.key === "ArrowLeft") openDetail(currentIndex - 1, -1);
+  if (e.key === "ArrowDown") { e.preventDefault(); document.getElementById("detailCard")?.scrollBy({ top: 140, behavior: "smooth" }); }
+  if (e.key === "ArrowUp") { e.preventDefault(); document.getElementById("detailCard")?.scrollBy({ top: -140, behavior: "smooth" }); }
 });
 
 const tglF=document.getElementById("toggleFiltersBtn"),ctrlS=document.getElementById("controlsSection");if(tglF&&ctrlS){tglF.onclick=()=>ctrlS.classList.toggle("collapsed");searchBtn.addEventListener("click",()=>{if(window.innerWidth<=600)ctrlS.classList.add("collapsed");});}

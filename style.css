@@ -211,6 +211,7 @@ input[type="text"] { flex: 1; min-width: 220px; -webkit-text-security: disc; }
 
 .movie-card { cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
 .movie-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.detail-card{touch-action:pan-y;-webkit-overflow-scrolling:touch;outline:none}
 .detail-modal {
   position: fixed; inset: 0; background: rgba(8, 10, 15, 0.88);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
