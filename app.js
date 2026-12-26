@@ -319,4 +319,4 @@ document.addEventListener("keydown", (e) => {
 
 const tglF=document.getElementById("toggleFiltersBtn"),ctrlS=document.getElementById("controlsSection");if(tglF&&ctrlS){tglF.onclick=()=>ctrlS.classList.toggle("collapsed");searchBtn.addEventListener("click",()=>{if(window.innerWidth<=600)ctrlS.classList.add("collapsed");});}
 
-try { const savedItems = localStorage.getItem("tv_last_items"); if (savedItems) { const parsed = JSON.parse(savedItems); if (Array.isArray(parsed) && parsed.length) { renderMovies(parsed); const st = localStorage.getItem("tv_last_status"); if (st) statusBox.textContent = st; } } } catch (e) {}
+try { const navType = performance.getEntriesByType("navigation")[0]?.type; if (navType === "back_forward") { const savedItems = localStorage.getItem("tv_last_items"); if (savedItems) { const parsed = JSON.parse(savedItems); if (Array.isArray(parsed) && parsed.length) { renderMovies(parsed); const st = localStorage.getItem("tv_last_status"); if (st) statusBox.textContent = st; } } } else { localStorage.removeItem("tv_last_items"); localStorage.removeItem("tv_last_status"); } } catch (e) {}
