@@ -226,13 +226,13 @@ function renderMovies(items) {
       const rRow = document.createElement("div"), rBox = document.createElement("span"); rBox.className = "rating-box";
       rBox.textContent = "★ " + m.rating.toFixed(1) + " / 10 (TMDB)"; rRow.appendChild(rBox);
       if (m.tmdbId) { const a = document.createElement("a"); a.className = "tmdb-link"; a.href = ["https://www.themoviedb.","org/movie/"].join("") + m.tmdbId + "?language=de"; a.target = "_blank"; a.textContent = "Details ↗"; rRow.appendChild(a); }
-      const tr = document.createElement("a"); tr.className = "tmdb-link"; tr.href = getTrailerUrl(m); tr.target = "_blank"; tr.textContent = "▶️ Trailer"; ; rRow.appendChild(tr);
+      const tr = document.createElement("a"); tr.className = "tmdb-link"; tr.href = getTrailerUrl(m); tr.target = /Silk|AFT/i.test(navigator.userAgent) ? "_self" : "_blank"; tr.textContent = "▶️ Trailer"; rRow.appendChild(tr);
       content.appendChild(rRow);
     }
     if (!m.isMovie) {
       const rRow = document.createElement("div"), a = document.createElement("a"); a.className = "tmdb-link"; a.style.marginLeft = "0"; a.target = "_blank"; a.textContent = "Details ↗";
       a.href = "https://google.com" + "/search?q=" + encodeURIComponent(m.title + " " + m.channel + " TV Programm");
-      const tr = document.createElement("a"); tr.className = "tmdb-link"; tr.href = getTrailerUrl(m); tr.target = "_blank"; tr.textContent = "▶️ Trailer"; ; rRow.append(a, tr); content.appendChild(rRow);
+      const tr = document.createElement("a"); tr.className = "tmdb-link"; tr.href = getTrailerUrl(m); tr.target = /Silk|AFT/i.test(navigator.userAgent) ? "_self" : "_blank"; tr.textContent = "▶️ Trailer"; rRow.append(a, tr); content.appendChild(rRow);
     }
     const p = document.createElement("p"); p.className = "movie-desc"; p.textContent = (m.summary || "").replace(/\\n/g, " ");
     p.addEventListener("click", () => p.classList.toggle("expanded"));
@@ -317,3 +317,5 @@ document.addEventListener("keydown", (e) => {
 });
 
 const tglF=document.getElementById("toggleFiltersBtn"),ctrlS=document.getElementById("controlsSection");if(tglF&&ctrlS){tglF.onclick=()=>ctrlS.classList.toggle("collapsed");searchBtn.addEventListener("click",()=>{if(window.innerWidth<=600)ctrlS.classList.add("collapsed");});}
+
+try { const savedItems = sessionStorage.getItem("tv_last_items"); if (savedItems) { const parsed = JSON.parse(savedItems); if (Array.isArray(parsed) && parsed.length) { renderMovies(parsed); const st = sessionStorage.getItem("tv_last_status"); if (st) statusBox.textContent = st; } } } catch (e) {}
