@@ -201,6 +201,7 @@ function renderMovies(items) {
   if (!items.length) { statusBox.style.display = "block"; statusBox.textContent = "Keine Treffer für diese Auswahl."; resultCount.textContent = "0 Treffer"; return; }
   statusBox.style.display = "none"; resultCount.textContent = items.length + " Treffer gefunden";
   currentList = items;
+  try { localStorage.setItem("tv_last_items", JSON.stringify(items)); localStorage.setItem("tv_last_status", statusBox.textContent); } catch (e) {}
   items.forEach((m, idx) => {
     const card = document.createElement("article"); card.className = "movie-card";
     card.addEventListener("dblclick", (ev) => { if (ev.target.tagName !== "A") openDetail(idx); });
@@ -267,7 +268,7 @@ function openDetail(idx, dir) {
           "<div class=\"movie-meta\">" + (m.year ? m.year + " · " : "") + (m.country ? "(" + m.country + ") · " : "") + m.genre + "</div>" +
           (m.isMovie && m.rating > 0 ? "<div class=\"rating-box\">★ " + m.rating.toFixed(1) + " / 10 (TMDB)</div>" : "") +
           "<p style=\"color:#eef1f8\">" + (m.summary || "").replace(/\\n/g, " ") + "</p>" +
-          "<div style=\"display:flex;gap:10px;flex-wrap:wrap;margin-top:4px\"><a class=\"btn-primary\" style=\"text-decoration:none;padding:7px 14px;font-size:.88rem\" target=\"_blank\" id=\"playTrailerBtn\" href=\"" + ytUrl + "\">▶️ Trailer</a><a class=\"icon-btn\" style=\"text-decoration:none\" target=\"_blank\" href=\"" + url + "\">Details im Web ↗</a></div>" +
+          "<div style=\"display:flex;gap:10px;flex-wrap:wrap;margin-top:4px\"><a class=\"btn-primary\" style=\"text-decoration:none;padding:7px 14px;font-size:.88rem\" target=\"" + (/Silk|AFT/i.test(navigator.userAgent) ? "_self" : "_blank") + "\" id=\"playTrailerBtn\" href=\"" + ytUrl + "\">▶️ Trailer</a><a class=\"icon-btn\" style=\"text-decoration:none\" target=\"_blank\" href=\"" + url + "\">Details im Web ↗</a></div>" +
         "</div>" +
       "</div>" +
       "<div class=\"detail-hint\">← Wischen: Nächster · → Wischen: Vorheriger · ↑ Nach oben wischen: Schließen</div>";
